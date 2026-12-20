@@ -54,12 +54,12 @@ Kolom minggu mengikuti rencana waktu proposal.
 - [x] **T3.4** Pastikan member melihat perubahan status di `viewBookingHistory()`
 
 ### Fase 4 — AI Chatbot (Minggu 4–5)
-- [ ] **T4.1** Interface `AiEngine` + `RuleBasedAiEngine` (default, tanpa API key)
-- [ ] **T4.2** Pembangun knowledge base read-only dari data gym (kelas, jadwal, membership, fasilitas)
-- [ ] **T4.3** `AIChatbot.processQuery()`, `handleFAQ()`, `provideScheduleInfo()`, `provideMembershipInfo()`, `provideClassInfo()`
-- [ ] **T4.4** Guardrail: chatbot tidak mengubah data dan menolak permintaan booking/batal/ubah membership
-- [ ] **T4.5** `AIChatbot.saveConversation()` + `Member.chatWithBot()`; satu sesi per pembukaan chat
-- [ ] **T4.6** `chatbotController` + unit test (termasuk uji guardrail)
+- [x] **T4.1** Interface `AiEngine` + `RuleBasedAiEngine` (default, tanpa API key)
+- [x] **T4.2** Pembangun knowledge base read-only dari data gym (kelas, jadwal, membership, fasilitas)
+- [x] **T4.3** `AIChatbot.processQuery()`, `handleFAQ()`, `provideScheduleInfo()`, `provideMembershipInfo()`, `provideClassInfo()`
+- [x] **T4.4** Guardrail: chatbot tidak mengubah data dan menolak permintaan booking/batal/ubah membership
+- [x] **T4.5** `AIChatbot.saveConversation()` + `Member.chatWithBot()`; satu sesi per pembukaan chat
+- [x] **T4.6** `chatbotController` + unit test (termasuk uji guardrail)
 - [ ] **T4.7** (Opsional, P2) Implementasi `AiEngine` memakai LLM nyata lewat konfigurasi
 
 ### Fase 5 — Halaman Vaadin (Minggu 5)
@@ -334,7 +334,8 @@ Tambahkan satu baris per sesi, terbaru di bawah.
 |---------|------|--------|---------------------|
 | 2026-12-20 | T0.1–T0.5 | selesai | Workspace awal hanya berisi AGENTS.md → scaffold manual Spring Boot 3.3.5 + Vaadin 24.4.6 (JDK 21 + Maven 3.9.9 global di `C:\MuscleLabTools`). DB dev: instance MariaDB 12.2 baru di `C:\MuscleLabTools\mysql-data` port 3306 (deviasi #8), database `musclelab` + user aplikasi via env var. Package §4 dibuat + skema acuan `db/schema-booking-chatbot.sql`. Class anggota lain belum ada → stub di T1.1 (#10). `mvn test` hijau (1 test), aplikasi terverifikasi jalan + terhubung DB. Berikutnya: T1.1. |
 | 2026-12-20 | T1.1–T1.6 | selesai | Port + 4 stub (`model/port`, TODO T6.1), entitas `Booking`/`Message`/`AIChatbot` (komposisi cascade+orphanRemoval, transisi status ber-guard), 3 repository, test model+repository hijau (`mvn -q test`). `AiEngine`/`RuleBasedAiEngine`/`KnowledgeBaseBuilder` dibuat sekalian karena `AIChatbot` bergantung padanya (T4.1/T4.2 selesai lebih awal). Skema SQL: unique slot dihapus agar slot bisa dibooking ulang setelah cancel; bentrok dicegah service untuk status aktif saja. Berikutnya: Fase 2. |
-| 2026-12-20 | T2.1–T3.4 | selesai | `BookingService` (validasi berurutan §7.1, `BookingResult` + slot alternatif, cancel/reschedule/confim ber-ownership check server-side), facade `Member.*` di `BookingController` dan `PersonalTrainer.*` di `TrainingController` (deviasi #11). Test service+controller hijau: membership tidak aktif ditolak tidak tersimpan, trainer tidak tersedia + alternatif, slot bentrok, konfirmasi trainer lain/non-pending ditolak, riwayat member menampilkan CONFIRMED. Berikutnya: Fase 4 (sebagian sudah dibuat di Fase 1). |
+| 2026-12-20 | T2.1–T3.4 | selesai | `BookingService` (validasi berurutan §7.1, `BookingResult` + slot alternatif, cancel/reschedule/confirm ber-ownership check server-side), facade `Member.*` di `BookingController` dan `PersonalTrainer.*` di `TrainingController` (deviasi #11). Test service+controller hijau: membership tidak aktif ditolak tidak tersimpan, trainer tidak tersedia + alternatif, slot bentrok, konfirmasi trainer lain/non-pending ditolak, riwayat member menampilkan CONFIRMED. Berikutnya: Fase 4 (sebagian sudah dibuat di Fase 1). |
+| 2026-12-20 | T4.1–T4.6 | selesai | `ChatbotService` (satu sesi per pembukaan, rehidrasi knowledge base setelah reload) + `ChatbotController` facade `chatWithBot`, guardrail dua lapis teruji: intent ubah-data ditolak dan data booking tidak berubah, payload prompt-injection diperlakukan sebagai data. T4.7 (LLM nyata, opsional/P2) sengaja tidak dikerjakan — engine saat ini rule-based sesuai keputusan default §9. Berikutnya: Fase 5. |
 
 ## 12. Definition of Done Modul Anggota 3
 

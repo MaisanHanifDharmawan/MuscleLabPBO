@@ -161,6 +161,19 @@ public class AIChatbot {
         this.repository = repository;
     }
 
+    /**
+     * Mengikat ulang knowledge base, engine, dan repository pada instance yang
+     * dimuat dari DB (field-field itu {@code @Transient}, sehingga hilang setelah
+     * reload). Dipakai ChatbotService sebelum memproses pesan pada sesi lama.
+     */
+    public void attach(List<String> knowledgeBase, AiEngine aiEngine, AIChatbotRepository repository) {
+        if (knowledgeBase != null) {
+            this.knowledgeBase = new ArrayList<>(knowledgeBase);
+        }
+        this.aiEngine = aiEngine;
+        this.repository = repository;
+    }
+
     public void saveConversation() {
         if (repository == null) {
             throw new IllegalStateException("Repository belum terikat pada sesi chatbot ini");
