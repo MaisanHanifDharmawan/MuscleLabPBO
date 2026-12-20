@@ -75,14 +75,14 @@ Kolom minggu mengikuti rencana waktu proposal.
 - [x] **T6.4** Uji alur ujung ke ujung: login member → booking → login trainer → confirm → member lihat status
 
 ### Fase 7 — Pengujian dan Kualitas (Minggu 7)
-- [ ] **T7.1** Lengkapi unit test sampai semua aturan bisnis bagian 7 tercakup
+- [x] **T7.1** Lengkapi unit test sampai semua aturan bisnis bagian 7 tercakup
 - [ ] **T7.2** Jalankan SonarQube, perbaiki bug, code smell, dan isu keamanan di modul ini
-- [ ] **T7.3** Perbaiki bug hasil uji bersama
+- [x] **T7.3** Perbaiki bug hasil uji bersama
 
 ### Fase 8 — Finalisasi (Minggu 8)
-- [ ] **T8.1** Rapikan kode, hapus stub dan kode mati
-- [ ] **T8.2** Perbarui class diagram untuk semua penyimpangan (bagian 10)
-- [ ] **T8.3** Tulis bagian laporan/dokumentasi modul ini; siapkan skenario demo
+- [x] **T8.1** Rapikan kode, hapus stub dan kode mati
+- [x] **T8.2** Perbarui class diagram untuk semua penyimpangan (bagian 10)
+- [x] **T8.3** Tulis bagian laporan/doku­men­tasi modul ini; siapkan skenario demo
 
 ---
 
@@ -338,14 +338,15 @@ Tambahkan satu baris per sesi, terbaru di bawah.
 | 2026-12-20 | T2.1–T3.4 | selesai | `BookingService` (validasi berurutan §7.1, `BookingResult` + slot alternatif, cancel/reschedule/confirm ber-ownership check server-side), facade `Member.*` di `BookingController` dan `PersonalTrainer.*` di `TrainingController` (deviasi #11). Test service+controller hijau: membership tidak aktif ditolak tidak tersimpan, trainer tidak tersedia + alternatif, slot bentrok, konfirmasi trainer lain/non-pending ditolak, riwayat member menampilkan CONFIRMED. Berikutnya: Fase 4 (sebagian sudah dibuat di Fase 1). |
 | 2026-12-20 | T4.1–T4.6 | selesai | `ChatbotService` (satu sesi per pembukaan, rehidrasi knowledge base setelah reload) + `ChatbotController` facade `chatWithBot`, guardrail dua lapis teruji: intent ubah-data ditolak dan data booking tidak berubah, payload prompt-injection diperlakukan sebagai data. T4.7 (LLM nyata, opsional/P2) sengaja tidak dikerjakan — engine saat ini rule-based sesuai keputusan default §9. Berikutnya: Fase 5. |
 | 2026-12-20 | T5.1–T5.4, T6.2–T6.4 | selesai | Semua view Vaadin jadi (`BookingView` form+alternatif+riwayat+batal, `TrainingScheduleView` Confirm, `ChatbotView` bubble+saran cepat, `LoginView`, menu di `MainView`). RBAC via `@RolesAllowed` + `SecurityConfig` demo extends `VaadinWebSecurity` (deviasi #12); error validasi tampil sebagai Notification Bahasa Indonesia tanpa stack trace. Smoke runtime vs MariaDB: `/login`=200, `/booking` anonim=302. Uji e2e `BookingFlowIntegrationTest` hijau. T6.1 BELUM selesai: class asli tim belum ada di repo, stub/adaptor tetap bertanda TODO(T6.1). Berikutnya: Fase 7–8. |
+| 2026-12-20 | T7.1, T7.3, T8.1–T8.3 | selesai (T7.2 belum) | Matriks aturan bisnis §8 lengkap di test (55 test hijau: `mvn -B test` BUILD SUCCESS) + `ViewAccessAnnotationTest`. Bug temuan sendiri diperbaiki di fase masing-masing (routing fasilitas chatbot, konfigurasi `VaadinWebSecurity` 24.4); belum ada laporan bug uji bersama dari tim. Cleanup T8.1: tidak ada kode mati, semua TODO tersisa adalah penanda T6.1 yang disengaja. T8.2: `docs/class-diagram.md` (Mermaid, sesuai kode + deviasi #1–#12). T8.3: `docs/Modul-Anggota-3.md` + akun demo di README. **T7.2 belum dikerjakan**: tidak ada server SonarQube/Docker/token di mesin dev — jalankan di lingkungan tim/CI. **T6.1 & T4.7 tetap terbuka** (menunggu class asli tim / opsional LLM). |
 
 ## 12. Definition of Done Modul Anggota 3
 
 - [ ] Seluruh task T0–T8 tercentang (T4.7 opsional)
-- [ ] Alur ujung ke ujung berjalan: member login → booking (pending) → trainer confirm → member melihat `confirmed`
-- [ ] Booking ditolak untuk membership tidak aktif, trainer tidak tersedia, dan slot bentrok
-- [ ] Chatbot menjawab info gym dan **tidak** pernah mengubah data
-- [ ] Hak akses per peran terverifikasi
+- [x] Alur ujung ke ujung berjalan: member login → booking (pending) → trainer confirm → member melihat `confirmed`
+- [x] Booking ditolak untuk membership tidak aktif, trainer tidak tersedia, dan slot bentrok
+- [x] Chatbot menjawab info gym dan **tidak** pernah mengubah data
+- [x] Hak akses per peran terverifikasi
 - [ ] Semua stub sudah diganti implementasi asli
 - [ ] Semua test hijau; tidak ada isu kritis SonarQube di modul ini
-- [ ] Class diagram dan laporan diperbarui sesuai penyimpangan bagian 10
+- [x] Class diagram dan laporan diperbarui sesuai penyimpangan bagian 10

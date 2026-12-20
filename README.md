@@ -35,6 +35,22 @@ Prasyarat: JDK 21 LTS, Maven 3.9+, database MariaDB/MySQL lokal.
    mvn spring-boot:run      # http://localhost:8080 (perlu MariaDB/MySQL menyala)
    ```
 
+## Akun demo (Fase 6)
+
+Login di `http://localhost:8080/login`. Password diambil dari env var
+`DEMO_MEMBER_PASSWORD` / `DEMO_TRAINER_PASSWORD`; bila tidak di-set,
+password acak digenerate dan ditulis ke log startup.
+
+| Username | Peran | Akses |
+|----------|-------|-------|
+| `member-1` | MEMBER | Booking, riwayat, chatbot |
+| `trainer-1`, `trainer-2` | TRAINER | Jadwal training + Confirm |
+
+## Dokumentasi modul Anggota 3
+
+- Laporan modul + skenario demo: [`docs/Modul-Anggota-3.md`](docs/Modul-Anggota-3.md)
+- Class diagram aktual: [`docs/class-diagram.md`](docs/class-diagram.md)
+
 ## Status
 
 Lihat Progress Tracker dan Progress Log di `AGENTS.md`.
