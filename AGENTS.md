@@ -63,16 +63,16 @@ Kolom minggu mengikuti rencana waktu proposal.
 - [ ] **T4.7** (Opsional, P2) Implementasi `AiEngine` memakai LLM nyata lewat konfigurasi
 
 ### Fase 5 — Halaman Vaadin (Minggu 5)
-- [ ] **T5.1** `BookingView`: pilih trainer, tanggal/jam, catatan, konfirmasi booking (acuan Lampiran Gambar 5)
-- [ ] **T5.2** Riwayat booking member (status pending/confirmed/cancelled)
-- [ ] **T5.3** `TrainingScheduleView` untuk trainer: daftar sesi + tombol Confirm (acuan Gambar 12)
-- [ ] **T5.4** `chatbotView`: bubble chat, tombol saran cepat, input teks (acuan Gambar 13)
+- [x] **T5.1** `BookingView`: pilih trainer, tanggal/jam, catatan, konfirmasi booking (acuan Lampiran Gambar 5)
+- [x] **T5.2** Riwayat booking member (status pending/confirmed/cancelled)
+- [x] **T5.3** `TrainingScheduleView` untuk trainer: daftar sesi + tombol Confirm (acuan Gambar 12)
+- [x] **T5.4** `chatbotView`: bubble chat, tombol saran cepat, input teks (acuan Gambar 13)
 
 ### Fase 6 — Integrasi dan Hak Akses (Minggu 6)
 - [ ] **T6.1** Ganti semua stub (bagian 5) dengan implementasi asli milik Anggota 1, 2, 4
-- [ ] **T6.2** Role-based access: hanya `MEMBER` ke booking/chat, hanya `TRAINER` ke konfirmasi
-- [ ] **T6.3** Penanganan error dan pesan yang jelas di UI untuk semua penolakan validasi
-- [ ] **T6.4** Uji alur ujung ke ujung: login member → booking → login trainer → confirm → member lihat status
+- [x] **T6.2** Role-based access: hanya `MEMBER` ke booking/chat, hanya `TRAINER` ke konfirmasi
+- [x] **T6.3** Penanganan error dan pesan yang jelas di UI untuk semua penolakan validasi
+- [x] **T6.4** Uji alur ujung ke ujung: login member → booking → login trainer → confirm → member lihat status
 
 ### Fase 7 — Pengujian dan Kualitas (Minggu 7)
 - [ ] **T7.1** Lengkapi unit test sampai semua aturan bisnis bagian 7 tercakup
@@ -320,6 +320,7 @@ Ketidakkonsistenan di proposal dan keputusan default (perbarui bila tim memutusk
 | 9 | Initializr sekarang hanya menawarkan Spring Boot 4.x, sedangkan pasangan Vaadin yang stabil untuk Boot 3.x masih dipakai; §8 menargetkan Java 17 | Scaffold manual dengan `pom.xml`: Spring Boot 3.3.5 + Vaadin 24.4.6, `java.version=21` (JDK 21 LTS di mesin dev). Test profil memakai H2 in-memory agar `mvn -q test` hijau tanpa DB lokal menyala; runtime tetap MariaDB/MySQL |
 | 10 | Class anggota lain (`User`, `Member`, `PersonalTrainer`, `Membership`, `Schedule`) belum ada di repo (hasil T0.5) | Semua dependensi dibuat sebagai port interface + stub pada T1.1 (bagian 5), diganti implementasi asli di T6.1 |
 | 11 | `Member.*`/`PersonalTrainer.*` (6.4) tidak dapat diisi karena class-nya milik Anggota 1 dan belum ada; §4 tidak mengenal package `service` | Method tersebut diimplementasikan sebagai facade bernama sama di `BookingController`/`TrainingController` di atas `BookingService`/`ChatbotService` (package baru `com.musclelab.service`). Logika bisnis tetap di service+model; TODO(T6.1) pindahkan facade ke class asli saat merge |
+| 12 | Konfigurasi keamanan global milik Anggota 1 belum ada; tanpa itu RBAC T6.2 tidak bisa diverifikasi | `SecurityConfig` demo sementara di modul ini (`extends VaadinWebSecurity`, akun in-memory `member-1`=MEMBER, `trainer-1/2`=TRAINER, password dari env `DEMO_*_PASSWORD` atau digenerate ke log). Username = memberId/trainerId agar principal bisa dipakai untuk ownership check. TODO(T6.1): ganti dengan konfigurasi + `User` asli tim |
 
 Pertanyaan untuk tim (tulis jawabannya di sini setelah diputuskan):
 - [ ] Engine AI apa yang dipakai (rule-based saja, atau LLM tertentu)?
@@ -336,6 +337,7 @@ Tambahkan satu baris per sesi, terbaru di bawah.
 | 2026-12-20 | T1.1–T1.6 | selesai | Port + 4 stub (`model/port`, TODO T6.1), entitas `Booking`/`Message`/`AIChatbot` (komposisi cascade+orphanRemoval, transisi status ber-guard), 3 repository, test model+repository hijau (`mvn -q test`). `AiEngine`/`RuleBasedAiEngine`/`KnowledgeBaseBuilder` dibuat sekalian karena `AIChatbot` bergantung padanya (T4.1/T4.2 selesai lebih awal). Skema SQL: unique slot dihapus agar slot bisa dibooking ulang setelah cancel; bentrok dicegah service untuk status aktif saja. Berikutnya: Fase 2. |
 | 2026-12-20 | T2.1–T3.4 | selesai | `BookingService` (validasi berurutan §7.1, `BookingResult` + slot alternatif, cancel/reschedule/confirm ber-ownership check server-side), facade `Member.*` di `BookingController` dan `PersonalTrainer.*` di `TrainingController` (deviasi #11). Test service+controller hijau: membership tidak aktif ditolak tidak tersimpan, trainer tidak tersedia + alternatif, slot bentrok, konfirmasi trainer lain/non-pending ditolak, riwayat member menampilkan CONFIRMED. Berikutnya: Fase 4 (sebagian sudah dibuat di Fase 1). |
 | 2026-12-20 | T4.1–T4.6 | selesai | `ChatbotService` (satu sesi per pembukaan, rehidrasi knowledge base setelah reload) + `ChatbotController` facade `chatWithBot`, guardrail dua lapis teruji: intent ubah-data ditolak dan data booking tidak berubah, payload prompt-injection diperlakukan sebagai data. T4.7 (LLM nyata, opsional/P2) sengaja tidak dikerjakan — engine saat ini rule-based sesuai keputusan default §9. Berikutnya: Fase 5. |
+| 2026-12-20 | T5.1–T5.4, T6.2–T6.4 | selesai | Semua view Vaadin jadi (`BookingView` form+alternatif+riwayat+batal, `TrainingScheduleView` Confirm, `ChatbotView` bubble+saran cepat, `LoginView`, menu di `MainView`). RBAC via `@RolesAllowed` + `SecurityConfig` demo extends `VaadinWebSecurity` (deviasi #12); error validasi tampil sebagai Notification Bahasa Indonesia tanpa stack trace. Smoke runtime vs MariaDB: `/login`=200, `/booking` anonim=302. Uji e2e `BookingFlowIntegrationTest` hijau. T6.1 BELUM selesai: class asli tim belum ada di repo, stub/adaptor tetap bertanda TODO(T6.1). Berikutnya: Fase 7–8. |
 
 ## 12. Definition of Done Modul Anggota 3
 
