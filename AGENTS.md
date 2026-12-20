@@ -41,17 +41,17 @@ Kolom minggu mengikuti rencana waktu proposal.
 - [x] **T1.6** Unit test model: transisi status booking, validasi `Message`
 
 ### Fase 2 — Alur Booking (Minggu 3)
-- [ ] **T2.1** `Booking.createBooking()` + validasi (membership aktif, trainer tersedia, tidak bentrok)
-- [ ] **T2.2** Tawarkan slot alternatif jika trainer tidak tersedia
-- [ ] **T2.3** Isi `Member.chooseTrainer()`, `Member.bookPersonalTrainer()`, `Member.viewBookingHistory()`
-- [ ] **T2.4** `Booking.cancelBooking()`, `rescheduleBooking()`, `updateStatus()`, `getBookingDetails()`
-- [ ] **T2.5** `BookingController` + unit test alur booking
+- [x] **T2.1** `Booking.createBooking()` + validasi (membership aktif, trainer tersedia, tidak bentrok)
+- [x] **T2.2** Tawarkan slot alternatif jika trainer tidak tersedia
+- [x] **T2.3** Isi `Member.chooseTrainer()`, `Member.bookPersonalTrainer()`, `Member.viewBookingHistory()`
+- [x] **T2.4** `Booking.cancelBooking()`, `rescheduleBooking()`, `updateStatus()`, `getBookingDetails()`
+- [x] **T2.5** `BookingController` + unit test alur booking
 
 ### Fase 3 — Konfirmasi Sesi oleh Trainer (Minggu 4)
-- [ ] **T3.1** `Booking.confirmBooking()` (pending → confirmed) dengan validasi kepemilikan
-- [ ] **T3.2** Isi `PersonalTrainer.viewTrainingSchedule()` dan `PersonalTrainer.confirmTrainingSession()`
-- [ ] **T3.3** `TrainingController` + unit test alur konfirmasi
-- [ ] **T3.4** Pastikan member melihat perubahan status di `viewBookingHistory()`
+- [x] **T3.1** `Booking.confirmBooking()` (pending → confirmed) dengan validasi kepemilikan
+- [x] **T3.2** Isi `PersonalTrainer.viewTrainingSchedule()` dan `PersonalTrainer.confirmTrainingSession()`
+- [x] **T3.3** `TrainingController` + unit test alur konfirmasi
+- [x] **T3.4** Pastikan member melihat perubahan status di `viewBookingHistory()`
 
 ### Fase 4 — AI Chatbot (Minggu 4–5)
 - [ ] **T4.1** Interface `AiEngine` + `RuleBasedAiEngine` (default, tanpa API key)
@@ -319,6 +319,7 @@ Ketidakkonsistenan di proposal dan keputusan default (perbarui bila tim memutusk
 | 8 | Service `MySQL80` terdaftar tetapi binernya tidak ada di disk; MariaDB 12.2 berjalan di port 3307 dengan password root tidak diketahui; datadir XAMPP korup (Aria checksum) | Dev lokal memakai instance MariaDB 12.2 baru (`C:\MuscleLabTools\mysql-data`, port 3306, proses manual) + MariaDB Connector/J, kredensial hanya via env var. Beralih ke MySQL asli cukup ganti driver + URL `jdbc:mysql://...` |
 | 9 | Initializr sekarang hanya menawarkan Spring Boot 4.x, sedangkan pasangan Vaadin yang stabil untuk Boot 3.x masih dipakai; §8 menargetkan Java 17 | Scaffold manual dengan `pom.xml`: Spring Boot 3.3.5 + Vaadin 24.4.6, `java.version=21` (JDK 21 LTS di mesin dev). Test profil memakai H2 in-memory agar `mvn -q test` hijau tanpa DB lokal menyala; runtime tetap MariaDB/MySQL |
 | 10 | Class anggota lain (`User`, `Member`, `PersonalTrainer`, `Membership`, `Schedule`) belum ada di repo (hasil T0.5) | Semua dependensi dibuat sebagai port interface + stub pada T1.1 (bagian 5), diganti implementasi asli di T6.1 |
+| 11 | `Member.*`/`PersonalTrainer.*` (6.4) tidak dapat diisi karena class-nya milik Anggota 1 dan belum ada; §4 tidak mengenal package `service` | Method tersebut diimplementasikan sebagai facade bernama sama di `BookingController`/`TrainingController` di atas `BookingService`/`ChatbotService` (package baru `com.musclelab.service`). Logika bisnis tetap di service+model; TODO(T6.1) pindahkan facade ke class asli saat merge |
 
 Pertanyaan untuk tim (tulis jawabannya di sini setelah diputuskan):
 - [ ] Engine AI apa yang dipakai (rule-based saja, atau LLM tertentu)?
@@ -333,6 +334,7 @@ Tambahkan satu baris per sesi, terbaru di bawah.
 |---------|------|--------|---------------------|
 | 2026-12-20 | T0.1–T0.5 | selesai | Workspace awal hanya berisi AGENTS.md → scaffold manual Spring Boot 3.3.5 + Vaadin 24.4.6 (JDK 21 + Maven 3.9.9 global di `C:\MuscleLabTools`). DB dev: instance MariaDB 12.2 baru di `C:\MuscleLabTools\mysql-data` port 3306 (deviasi #8), database `musclelab` + user aplikasi via env var. Package §4 dibuat + skema acuan `db/schema-booking-chatbot.sql`. Class anggota lain belum ada → stub di T1.1 (#10). `mvn test` hijau (1 test), aplikasi terverifikasi jalan + terhubung DB. Berikutnya: T1.1. |
 | 2026-12-20 | T1.1–T1.6 | selesai | Port + 4 stub (`model/port`, TODO T6.1), entitas `Booking`/`Message`/`AIChatbot` (komposisi cascade+orphanRemoval, transisi status ber-guard), 3 repository, test model+repository hijau (`mvn -q test`). `AiEngine`/`RuleBasedAiEngine`/`KnowledgeBaseBuilder` dibuat sekalian karena `AIChatbot` bergantung padanya (T4.1/T4.2 selesai lebih awal). Skema SQL: unique slot dihapus agar slot bisa dibooking ulang setelah cancel; bentrok dicegah service untuk status aktif saja. Berikutnya: Fase 2. |
+| 2026-12-20 | T2.1–T3.4 | selesai | `BookingService` (validasi berurutan §7.1, `BookingResult` + slot alternatif, cancel/reschedule/confim ber-ownership check server-side), facade `Member.*` di `BookingController` dan `PersonalTrainer.*` di `TrainingController` (deviasi #11). Test service+controller hijau: membership tidak aktif ditolak tidak tersimpan, trainer tidak tersedia + alternatif, slot bentrok, konfirmasi trainer lain/non-pending ditolak, riwayat member menampilkan CONFIRMED. Berikutnya: Fase 4 (sebagian sudah dibuat di Fase 1). |
 
 ## 12. Definition of Done Modul Anggota 3
 
