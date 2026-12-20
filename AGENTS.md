@@ -33,12 +33,12 @@ Kolom minggu mengikuti rencana waktu proposal.
 - [x] **T0.5** Cek class milik anggota lain yang sudah ada (`User`, `Member`, `PersonalTrainer`, `Membership`, `Schedule`); catat mana yang belum ada → akan di-stub di T1.1
 
 ### Fase 1 — Model dan Repository (Minggu 2)
-- [ ] **T1.1** Buat *port interface* dan stub untuk dependensi (bagian 5)
-- [ ] **T1.2** Entitas `Booking` + `BookingStatus` (bagian 6.1)
-- [ ] **T1.3** Entitas `Message` (bagian 6.3)
-- [ ] **T1.4** Entitas `AIChatbot` (bagian 6.2)
-- [ ] **T1.5** `BookingRepository`, `MessageRepository`, `AIChatbotRepository`
-- [ ] **T1.6** Unit test model: transisi status booking, validasi `Message`
+- [x] **T1.1** Buat *port interface* dan stub untuk dependensi (bagian 5)
+- [x] **T1.2** Entitas `Booking` + `BookingStatus` (bagian 6.1)
+- [x] **T1.3** Entitas `Message` (bagian 6.3)
+- [x] **T1.4** Entitas `AIChatbot` (bagian 6.2)
+- [x] **T1.5** `BookingRepository`, `MessageRepository`, `AIChatbotRepository`
+- [x] **T1.6** Unit test model: transisi status booking, validasi `Message`
 
 ### Fase 2 — Alur Booking (Minggu 3)
 - [ ] **T2.1** `Booking.createBooking()` + validasi (membership aktif, trainer tersedia, tidak bentrok)
@@ -332,6 +332,7 @@ Tambahkan satu baris per sesi, terbaru di bawah.
 | Tanggal | Task | Status | Catatan / Keputusan |
 |---------|------|--------|---------------------|
 | 2026-12-20 | T0.1–T0.5 | selesai | Workspace awal hanya berisi AGENTS.md → scaffold manual Spring Boot 3.3.5 + Vaadin 24.4.6 (JDK 21 + Maven 3.9.9 global di `C:\MuscleLabTools`). DB dev: instance MariaDB 12.2 baru di `C:\MuscleLabTools\mysql-data` port 3306 (deviasi #8), database `musclelab` + user aplikasi via env var. Package §4 dibuat + skema acuan `db/schema-booking-chatbot.sql`. Class anggota lain belum ada → stub di T1.1 (#10). `mvn test` hijau (1 test), aplikasi terverifikasi jalan + terhubung DB. Berikutnya: T1.1. |
+| 2026-12-20 | T1.1–T1.6 | selesai | Port + 4 stub (`model/port`, TODO T6.1), entitas `Booking`/`Message`/`AIChatbot` (komposisi cascade+orphanRemoval, transisi status ber-guard), 3 repository, test model+repository hijau (`mvn -q test`). `AiEngine`/`RuleBasedAiEngine`/`KnowledgeBaseBuilder` dibuat sekalian karena `AIChatbot` bergantung padanya (T4.1/T4.2 selesai lebih awal). Skema SQL: unique slot dihapus agar slot bisa dibooking ulang setelah cancel; bentrok dicegah service untuk status aktif saja. Berikutnya: Fase 2. |
 
 ## 12. Definition of Done Modul Anggota 3
 

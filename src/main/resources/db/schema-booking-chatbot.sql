@@ -9,9 +9,11 @@ CREATE TABLE IF NOT EXISTS bookings (
     session_date DATE         NOT NULL,
     session_time VARCHAR(10)  NOT NULL,
     status       VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
-    notes        VARCHAR(255) NULL,
-    CONSTRAINT ix_bookings_trainer_slot UNIQUE (trainer_id, session_date, session_time)
+    notes        VARCHAR(255) NULL
 );
+-- Tidak ada UNIQUE pada (trainer_id, session_date, session_time) di level tabel:
+-- slot yang sama boleh dibooking ulang setelah booking sebelumnya dibatalkan.
+-- Pencegahan bentrok booking AKTIF (pending/confirmed) dilakukan di BookingService.
 
 CREATE TABLE IF NOT EXISTS ai_chatbots (
     chatbot_id VARCHAR(36)  NOT NULL PRIMARY KEY,
