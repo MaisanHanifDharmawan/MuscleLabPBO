@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 target/
 node_modules/
 package.json
@@ -11,3 +12,53 @@ vaadin/
 *.iml
 .vscode/
 .DS_Store
+=======
+# ===== Maven / Java =====
+target/
+*.class
+*.jar
+*.war
+*.ear
+!.mvn/wrapper/maven-wrapper.jar
+hs_err_pid*
+
+# ===== Vaadin (file hasil generate) =====
+node_modules/
+src/main/frontend/generated/
+src/main/bundles/
+frontend/generated/
+vite.generated.ts
+
+# ===== NetBeans =====
+nbproject/private/
+build/
+dist/
+nbbuild/
+nbdist/
+.nb-gradle/
+
+# ===== IDE lain =====
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# ===== Rahasia dan konfigurasi lokal (JANGAN di-commit) =====
+.env
+.env.*
+application-local.properties
+application-local.yml
+application-secret.properties
+*.pem
+*.key
+
+# ===== Log, upload, SonarQube, OS =====
+*.log
+logs/
+uploads/
+.scannerwork/
+.DS_Store
+Thumbs.db
+>>>>>>> bb1d2d9155e06ed1b814ad11ee6e14fa763a3738
