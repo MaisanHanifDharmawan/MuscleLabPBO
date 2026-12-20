@@ -1,0 +1,13 @@
+target/
+node_modules/
+package.json
+package-lock.json
+pnpm-lock.yaml
+frontend/generated/
+src/main/frontend/generated/
+vaadin/
+*.log
+.idea/
+*.iml
+.vscode/
+.DS_Store
