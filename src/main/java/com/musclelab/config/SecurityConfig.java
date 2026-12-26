@@ -53,6 +53,12 @@ public class SecurityConfig extends VaadinWebSecurity {
     @Value("${musclelab.demo.trainer2-username:trainer-2}")
     private String trainer2Username;
 
+    @Value("${musclelab.demo.admin-username:admin-1}")
+    private String adminUsername;
+
+    @Value("${musclelab.demo.admin-password:}")
+    private String adminPassword;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -74,6 +80,10 @@ public class SecurityConfig extends VaadinWebSecurity {
                 User.withUsername(trainer2Username)
                         .password(passwordEncoder.encode(trainerRaw))
                         .roles("TRAINER")
+                        .build(),
+                User.withUsername(adminUsername)
+                        .password(passwordEncoder.encode(passwordOrGenerated(adminPassword, adminUsername)))
+                        .roles("ADMIN")
                         .build());
     }
 

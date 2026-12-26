@@ -30,6 +30,13 @@ class SecurityConfigTest {
     }
 
     @Test
+    void demoAdminHasAdminRole() {
+        assertThat(userDetailsService.loadUserByUsername("admin-1").getAuthorities())
+                .extracting(Object::toString)
+                .containsExactly("ROLE_ADMIN");
+    }
+
+    @Test
     void demoTrainersHaveTrainerRole() {
         assertThat(userDetailsService.loadUserByUsername("trainer-1").getAuthorities())
                 .extracting(Object::toString)

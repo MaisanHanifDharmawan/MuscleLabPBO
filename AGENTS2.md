@@ -47,29 +47,29 @@ Legenda: `[ ]` belum, `[~]` sedang dikerjakan, `[x]` selesai.
 
 ### Fase 2 — Alur Membership dan Pembayaran (Minggu 3)
 - [x] **T2.1** `Membership.getMembershipDetails()` dan `calculatePrice()`
-- [ ] **T2.2** Isi `Member.pilihMembership(tipe)` (buat membership berstatus belum aktif / menunggu bayar)
-- [ ] **T2.3** `PaymentMethodStrategy` + implementasi simulasi per metode; `Payment.processPayment()`
-- [ ] **T2.4** `Payment.verify()` sukses → `Membership.activate()` + `Payment.generateInvoice()`
-- [ ] **T2.5** Pembayaran gagal → status membership **tidak berubah**; tidak ada invoice
-- [ ] **T2.6** `MembershipController` + unit test alur lengkap (pilih → bayar → aktif)
+- [x] **T2.2** Isi `Member.pilihMembership(tipe)` (buat membership berstatus belum aktif / menunggu bayar)
+- [x] **T2.3** `PaymentMethodStrategy` + implementasi simulasi per metode; `Payment.processPayment()`
+- [x] **T2.4** `Payment.verify()` sukses → `Membership.activate()` + `Payment.generateInvoice()`
+- [x] **T2.5** Pembayaran gagal → status membership **tidak berubah**; tidak ada invoice
+- [x] **T2.6** `MembershipController` + unit test alur lengkap (pilih → bayar → aktif)
 
 ### Fase 3 — Alur Lanjutan dan Admin (Minggu 4)
-- [ ] **T3.1** Isi `Admin.manageDataMember(aksi, member)`: tambah, ubah, hapus
-- [ ] **T3.2** Isi `Admin.viewAllMembers()` dengan pencarian dan filter (tipe, status)
-- [ ] **T3.3** `Membership.extendMembership()` (perpanjang setelah pembayaran sukses)
-- [ ] **T3.4** `Payment.refundPayment()` (oleh admin)
-- [ ] **T3.5** `Invoice.getInvoiceDetails()` dan `Invoice.export(format)` (CSV dan TXT; PDF opsional)
-- [ ] **T3.6** `AdminMemberController` + unit test
+- [x] **T3.1** Isi `Admin.manageDataMember(aksi, member)`: tambah, ubah, hapus
+- [x] **T3.2** Isi `Admin.viewAllMembers()` dengan pencarian dan filter (tipe, status)
+- [x] **T3.3** `Membership.extendMembership()` (perpanjang setelah pembayaran sukses)
+- [x] **T3.4** `Payment.refundPayment()` (oleh admin)
+- [x] **T3.5** `Invoice.getInvoiceDetails()` dan `Invoice.export(format)` (CSV dan TXT; PDF opsional)
+- [x] **T3.6** `AdminMemberController` + unit test
 
 ### Fase 4 — Halaman Vaadin (Minggu 5)
-- [ ] **T4.1** `MembershipView`: daftar paket, pilih paket, pilih metode, bayar (acuan Lampiran Gambar 3)
-- [ ] **T4.2** Riwayat pembayaran dan invoice (lihat dan unduh)
-- [ ] **T4.3** `MemberManagementView` (admin): tabel member, ringkasan jumlah, filter, aksi tambah/ubah/hapus (acuan Gambar 10)
+- [x] **T4.1** `MembershipView`: daftar paket, pilih paket, pilih metode, bayar (acuan Lampiran Gambar 3)
+- [x] **T4.2** Riwayat pembayaran dan invoice (lihat dan unduh)
+- [x] **T4.3** `MemberManagementView` (admin): tabel member, ringkasan jumlah, filter, aksi tambah/ubah/hapus (acuan Gambar 10)
 
 ### Fase 5 — Integrasi dan Hak Akses (Minggu 6)
 - [ ] **T5.1** Ganti semua stub dengan implementasi asli milik Anggota 1, 3, 4
-- [ ] **T5.2** Role-based access: member hanya data sendiri; hanya `ADMIN` ke kelola data member dan refund
-- [ ] **T5.3** Pesan error jelas di UI untuk semua penolakan validasi
+- [x] **T5.2** Role-based access: member hanya data sendiri; hanya `ADMIN` ke kelola data member dan refund
+- [x] **T5.3** Pesan error jelas di UI untuk semua penolakan validasi
 - [ ] **T5.4** Uji ujung ke ujung: daftar → pilih paket → bayar → aktif → check-in berhasil (Anggota 1) → booking berhasil (Anggota 3)
 
 ### Fase 6 — Pengujian dan Kualitas (Minggu 7)
@@ -337,6 +337,7 @@ Tambahkan satu baris per sesi, terbaru di bawah.
 | 2026-12-26 | T0.1–T0.5 | selesai | Proyek Anggota 3 di `main` sudah jalan + terhubung MariaDB (deviasi driver #8 AGENTS.md); dikerjakan langsung di `main` atas keputusan pemilik (bukan branch baru). Package `contract`/`payment` dibuat + skema `db/schema-membership-payment.sql`. `User`/`Member`/`Admin` belum ada → stub di T1.9. |
 | 2026-12-26 | T1.1–T1.5, T1.7 (+ strategi simulasi) | selesai | Interface `Verifiable`/`Exportable` (`model/contract`), entitas `Membership`/`Payment`/`Invoice` (komposisi cascade+orphanRemoval, tanpa setter status), 3 repository, strategi simulasi `BANK_TRANSFER`/`E_WALLET`/`CARD` deterministik via property. 20 test model+repository hijau. Berikutnya T1.6/T1.8 (jalur kritis). |
 | 2026-12-26 | T1.6, T1.8, T1.9, T2.1 (+inti T2.3–T2.5 di service) | selesai | Katalog seed BASIC/STANDARD/PREMIUM, `MembershipService.isActive()` + `MembershipStatusAdapter` menggantikan stub Anggota 3 (ketat: tanpa record = tidak aktif; seed demo ACTIVE member-1/2 via `DemoMembershipSeeder`), port `MemberDirectory`+stub dan `CurrentUserProvider` dari SecurityContext, `PaymentService` (buat→proses→activate/extend+invoice, gagal tidak mengubah apa pun, idempoten). Env DB diganti nama `DB_URL/DB_USERNAME/DB_PASSWORD` agar tidak menimpa profil test H2 lewat relaxed binding. 26 test hijau termasuk regresi booking. Controller facade (T2.2/T2.6) menyusul batch berikut. |
+| 2026-12-26 | T2.2–T2.6, T3.1–T3.6, T4.1–T4.3, T5.2–T5.3 | selesai | `MembershipController` (facade `pilihMembership`, bayar, riwayat, ekspor) dan `AdminMemberController` (facade `manageDataMember` tambah/ubah/nonaktifkan, `viewAllMembers` + pencarian/filter, refund khusus ADMIN, ekspor CSV/TXT) di atas port; `MembershipView` + `MemberManagementView` Vaadin dengan `@RolesAllowed` MEMBER/ADMIN, unduhan invoice, pesan error Bahasa Indonesia. Akun demo `admin-1` (ADMIN) ditambahkan ke `SecurityConfig` demo. 13 test batch ini hijau. Berikutnya integrasi penuh T5.1/T5.4. |
 
 ## 12. Definition of Done Modul Anggota 2
 
