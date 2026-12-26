@@ -40,13 +40,13 @@ Legenda: `[ ]` belum, `[~]` sedang dikerjakan, `[x]` selesai.
 - [x] **T1.3** Entitas `Payment` + `PaymentStatus` (bagian 6.2)
 - [x] **T1.4** Entitas `Invoice`, komposisi dari `Payment` (bagian 6.3)
 - [x] **T1.5** `MembershipRepository`, `PaymentRepository`, `InvoiceRepository`
-- [ ] **T1.6** Data awal (seed) paket membership: tipe, harga per bulan, durasi, benefit
+- [x] **T1.6** Data awal (seed) paket membership: tipe, harga per bulan, durasi, benefit
 - [x] **T1.7** Unit test model: `isActive()`, `calculatePrice()`, transisi status payment
-- [ ] **T1.8** Sediakan `MembershipService.isActive(memberId)` + adapter port milik modul lain (bagian 5) — **push duluan, dipakai Anggota 1 dan 3**
-- [ ] **T1.9** Stub dependensi dari modul lain (bagian 5)
+- [x] **T1.8** Sediakan `MembershipService.isActive(memberId)` + adapter port milik modul lain (bagian 5) — **push duluan, dipakai Anggota 1 dan 3**
+- [x] **T1.9** Stub dependensi dari modul lain (bagian 5)
 
 ### Fase 2 — Alur Membership dan Pembayaran (Minggu 3)
-- [ ] **T2.1** `Membership.getMembershipDetails()` dan `calculatePrice()`
+- [x] **T2.1** `Membership.getMembershipDetails()` dan `calculatePrice()`
 - [ ] **T2.2** Isi `Member.pilihMembership(tipe)` (buat membership berstatus belum aktif / menunggu bayar)
 - [ ] **T2.3** `PaymentMethodStrategy` + implementasi simulasi per metode; `Payment.processPayment()`
 - [ ] **T2.4** `Payment.verify()` sukses → `Membership.activate()` + `Payment.generateInvoice()`
@@ -336,6 +336,7 @@ Tambahkan satu baris per sesi, terbaru di bawah.
 |---------|------|--------|---------------------|
 | 2026-12-26 | T0.1–T0.5 | selesai | Proyek Anggota 3 di `main` sudah jalan + terhubung MariaDB (deviasi driver #8 AGENTS.md); dikerjakan langsung di `main` atas keputusan pemilik (bukan branch baru). Package `contract`/`payment` dibuat + skema `db/schema-membership-payment.sql`. `User`/`Member`/`Admin` belum ada → stub di T1.9. |
 | 2026-12-26 | T1.1–T1.5, T1.7 (+ strategi simulasi) | selesai | Interface `Verifiable`/`Exportable` (`model/contract`), entitas `Membership`/`Payment`/`Invoice` (komposisi cascade+orphanRemoval, tanpa setter status), 3 repository, strategi simulasi `BANK_TRANSFER`/`E_WALLET`/`CARD` deterministik via property. 20 test model+repository hijau. Berikutnya T1.6/T1.8 (jalur kritis). |
+| 2026-12-26 | T1.6, T1.8, T1.9, T2.1 (+inti T2.3–T2.5 di service) | selesai | Katalog seed BASIC/STANDARD/PREMIUM, `MembershipService.isActive()` + `MembershipStatusAdapter` menggantikan stub Anggota 3 (ketat: tanpa record = tidak aktif; seed demo ACTIVE member-1/2 via `DemoMembershipSeeder`), port `MemberDirectory`+stub dan `CurrentUserProvider` dari SecurityContext, `PaymentService` (buat→proses→activate/extend+invoice, gagal tidak mengubah apa pun, idempoten). Env DB diganti nama `DB_URL/DB_USERNAME/DB_PASSWORD` agar tidak menimpa profil test H2 lewat relaxed binding. 26 test hijau termasuk regresi booking. Controller facade (T2.2/T2.6) menyusul batch berikut. |
 
 ## 12. Definition of Done Modul Anggota 2
 
