@@ -54,7 +54,7 @@ Setiap aturan di `AGENTS.md` §3/§8 tercakup unit/integration test
 
 Prasyarat: JDK 21, Maven 3.9+, MariaDB/MySQL lokal dengan database
 `musclelab` (lihat `README.md`). Kredensial hanya lewat environment variable
-`SPRING_DATASOURCE_*`. Catatan mesin dev saat ini: service MySQL80 binernya
+`DB_*`. Catatan mesin dev saat ini: service MySQL80 binernya
 tidak ada, sehingga dipakai instance MariaDB 12.2 manual
 `C:\MuscleLabTools\mysql-data` port 3306 (deviasi #8 di `AGENTS.md`).
 

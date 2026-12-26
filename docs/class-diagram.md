@@ -145,3 +145,123 @@ Catatan deviasi terhadap proposal (detail di `AGENTS.md` §10):
 9. Method `Member.*`/`PersonalTrainer.*` berada sebagai facade di controller
    karena class aslinya (Anggota 1) belum ada di repo (#11) — dipindah pada T6.1.
 10. Package `service` dan `config` ditambahkan di luar struktur §4 awal (#11/#12).
+
+---
+
+# Class Diagram — Modul Anggota 2 (Membership, Pembayaran, Data Member)
+
+Selaras dengan `AGENTS2.md` §4–§6 dan penyimpangan §10 (detail di
+`docs/Modul-Anggota-2.md`). Uang memakai `double` sesuai proposal;
+tanggal memakai `LocalDate`/`LocalDateTime` untuk JPA.
+
+```mermaid
+classDiagram
+    class Verifiable {
+        <<interface>>
+        +verify() boolean
+    }
+    class Exportable {
+        <<interface>>
+        +export(format) File
+    }
+    class Membership {
+        -membershipId: String
+        -memberId: String
+        -tipeMembership: MembershipType
+        -harga: double
+        -durasi: int
+        -benefits: List~String~
+        -status: MembershipStatus
+        -tanggalBerakhir: LocalDate
+        +calculatePrice() double
+        +activate() void
+        +extendMembership() void
+        +isActive() boolean
+        +verify() boolean
+        +getMembershipDetails() String
+    }
+    class Payment {
+        -paymentId: String
+        -memberId: String
+        -membershipId: String
+        -amount: double
+        -paymentDate: LocalDateTime
+        -paymentMethod: String
+        -status: PaymentStatus
+        +processPayment() boolean
+        +verify() boolean
+        +generateInvoice() Invoice
+        +refundPayment() boolean
+    }
+    class Invoice {
+        -invoiceId: String
+        -invoiceDate: LocalDateTime
+        -totalAmount: double
+        +getInvoiceDetails() String
+        +export(format) File
+    }
+    class PaymentMethodStrategy {
+        <<interface>>
+        +name() String
+        +simulate(amount) boolean
+    }
+    class BankTransferSimulation
+    class EWalletSimulation
+    class CardSimulation
+    class MembershipService {
+        +isActive(memberId) boolean
+        +pilihMembership(memberId, tipe) MembershipChoice
+        +listPlans() List~MembershipPlan~
+    }
+    class MembershipCatalog {
+        +listPlans() List~MembershipPlan~
+    }
+    class PaymentService {
+        +createPayment(memberId, method) Payment
+        +payNow(memberId, method) PaymentResult
+        +pay(paymentId, memberId) PaymentResult
+        +refundPayment(paymentId) PaymentResult
+        +exportMyInvoice(invoiceId, memberId, format) File
+    }
+    class MembershipStatusAdapter
+    class MembershipController {
+        +pilihMembership(memberId, tipe)
+        +bayarSekarang(memberId, method)
+        +riwayatInvoice(memberId)
+    }
+    class AdminMemberController {
+        +viewAllMembers(search, tipe, status)
+        +manageDataMember(aksi, member)
+        +refundPayment(paymentId)
+    }
+    class MemberDirectory {
+        <<interface>>
+        +findById(memberId) Optional~MemberInfo~
+        +save(member) MemberInfo
+    }
+    class MembershipView
+    class MemberManagementView
+
+    Membership ..> Verifiable : mengimplementasikan
+    Payment ..> Verifiable : mengimplementasikan
+    Invoice ..> Exportable : mengimplementasikan
+    Payment "1" *-- "0..1" Invoice : komposisi cascade+orphanRemoval
+    Payment --> PaymentMethodStrategy : simulasi terikat per payment
+    BankTransferSimulation ..> PaymentMethodStrategy
+    EWalletSimulation ..> PaymentMethodStrategy
+    CardSimulation ..> PaymentMethodStrategy
+    MembershipService --> MembershipCatalog
+    PaymentService --> MembershipService : activate/extend
+    MembershipStatusAdapter --> MembershipService : port Anggota 3
+    MembershipController --> MembershipService
+    MembershipController --> PaymentService
+    AdminMemberController --> MemberDirectory : port Anggota 1
+    AdminMemberController --> PaymentService
+    MembershipView --> MembershipController
+    MemberManagementView --> AdminMemberController
+```
+
+Catatan: `CheckInRecord` (Anggota 1, implementasi `Verifiable` ketiga) dan
+entity `Member`/`Admin` asli belum ada di repo — `MemberDirectory` masih
+stub `StubMemberDirectory` dan method `Member.*`/`Admin.*` berada sebagai
+facade di controller (lihat `AGENTS2.md` §10).

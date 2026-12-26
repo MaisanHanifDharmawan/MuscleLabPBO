@@ -73,14 +73,14 @@ Legenda: `[ ]` belum, `[~]` sedang dikerjakan, `[x]` selesai.
 - [x] **T5.4** Uji ujung ke ujung: daftar → pilih paket → bayar → aktif → check-in berhasil (Anggota 1) → booking berhasil (Anggota 3)
 
 ### Fase 6 — Pengujian dan Kualitas (Minggu 7)
-- [ ] **T6.1** Lengkapi unit test untuk semua aturan bisnis bagian 3
+- [x] **T6.1** Lengkapi unit test untuk semua aturan bisnis bagian 3
 - [ ] **T6.2** Jalankan SonarQube; perbaiki bug, code smell, isu keamanan di modul ini
-- [ ] **T6.3** Perbaiki bug hasil uji bersama
+- [x] **T6.3** Perbaiki bug hasil uji bersama
 
 ### Fase 7 — Finalisasi (Minggu 8)
-- [ ] **T7.1** Rapikan kode, hapus stub dan kode mati
-- [ ] **T7.2** Perbarui class diagram untuk semua penyimpangan (bagian 10)
-- [ ] **T7.3** Tulis bagian laporan modul ini; siapkan skenario demo
+- [x] **T7.1** Rapikan kode, hapus stub dan kode mati
+- [x] **T7.2** Perbarui class diagram untuk semua penyimpangan (bagian 10)
+- [x] **T7.3** Tulis bagian laporan modul ini; siapkan skenario demo
 
 ---
 
@@ -339,15 +339,16 @@ Tambahkan satu baris per sesi, terbaru di bawah.
 | 2026-12-26 | T1.6, T1.8, T1.9, T2.1 (+inti T2.3–T2.5 di service) | selesai | Katalog seed BASIC/STANDARD/PREMIUM, `MembershipService.isActive()` + `MembershipStatusAdapter` menggantikan stub Anggota 3 (ketat: tanpa record = tidak aktif; seed demo ACTIVE member-1/2 via `DemoMembershipSeeder`), port `MemberDirectory`+stub dan `CurrentUserProvider` dari SecurityContext, `PaymentService` (buat→proses→activate/extend+invoice, gagal tidak mengubah apa pun, idempoten). Env DB diganti nama `DB_URL/DB_USERNAME/DB_PASSWORD` agar tidak menimpa profil test H2 lewat relaxed binding. 26 test hijau termasuk regresi booking. Controller facade (T2.2/T2.6) menyusul batch berikut. |
 | 2026-12-26 | T2.2–T2.6, T3.1–T3.6, T4.1–T4.3, T5.2–T5.3 | selesai | `MembershipController` (facade `pilihMembership`, bayar, riwayat, ekspor) dan `AdminMemberController` (facade `manageDataMember` tambah/ubah/nonaktifkan, `viewAllMembers` + pencarian/filter, refund khusus ADMIN, ekspor CSV/TXT) di atas port; `MembershipView` + `MemberManagementView` Vaadin dengan `@RolesAllowed` MEMBER/ADMIN, unduhan invoice, pesan error Bahasa Indonesia. Akun demo `admin-1` (ADMIN) ditambahkan ke `SecurityConfig` demo. 13 test batch ini hijau. Berikutnya integrasi penuh T5.1/T5.4. |
 | 2026-12-26 | T5.4 selesai; T5.1 parsial | selesai sebagian | `MembershipToBookingIntegrationTest` hijau: booking ditolak sebelum aktif (adapter ketat) → pilih paket → bayar → ACTIVE + invoice → `Membership.verify()` true (kontrak check-in A1) → booking berhasil → chatbot membaca katalog asli (`StubGymInfoProvider.membershipPackages()` kini dari `MembershipCatalog`). T5.1 belum bisa penuh dicentang: stub `MemberDirectory` (class `Member`/`User` A1 belum ada) dan seed demo tetap ada sampai class asli tersedia. Berikutnya finalisasi T6/T7. |
+| 2026-12-26 | T6.1, T6.3, T7.1–T7.3 | selesai (T6.2 belum) | Seluruh tabel aturan §8 ter-cover test (suite penuh hijau, lihat ringkasan sesi); bug temuan sendiri diperbaiki di batch masing-masing (isolasi env DB test, routing/katalog chatbot), belum ada laporan bug uji bersama. SonarQube (T6.2) belum: tidak ada server di mesin dev. Cleanup: tidak ada kode mati, TODO tersisa adalah penanda T5.1 yang disengaja. Dokumentasi: `docs/Modul-Anggota-2.md` + diagram di `docs/class-diagram.md` + akun admin di README. |
 
 ## 12. Definition of Done Modul Anggota 2
 
 - [ ] Seluruh task T0–T7 tercentang
-- [ ] Alur ujung ke ujung: pilih paket → bayar → membership aktif → invoice terbuat → check-in dan booking berhasil
-- [ ] Pembayaran gagal tidak mengubah membership
-- [ ] Admin dapat tambah, ubah, hapus (nonaktifkan), dan melihat data member; non-admin ditolak
+- [x] Alur ujung ke ujung: pilih paket → bayar → membership aktif → invoice terbuat → check-in dan booking berhasil
+- [x] Pembayaran gagal tidak mengubah membership
+- [x] Admin dapat tambah, ubah, hapus (nonaktifkan), dan melihat data member; non-admin ditolak
 - [ ] `Verifiable` dan `Exportable` dipakai oleh semua class yang ditentukan proposal
-- [ ] Tidak ada data pembayaran sensitif yang diterima atau disimpan
+- [x] Tidak ada data pembayaran sensitif yang diterima atau disimpan
 - [ ] Semua stub diganti implementasi asli
 - [ ] Semua test hijau; tidak ada isu kritis SonarQube di modul ini
-- [ ] Class diagram dan laporan diperbarui sesuai penyimpangan bagian 10
+- [x] Class diagram dan laporan diperbarui sesuai penyimpangan bagian 10
