@@ -70,7 +70,7 @@ Legenda: `[ ]` belum, `[~]` sedang dikerjakan, `[x]` selesai.
 - [ ] **T5.1** Ganti semua stub dengan implementasi asli milik Anggota 1, 3, 4
 - [x] **T5.2** Role-based access: member hanya data sendiri; hanya `ADMIN` ke kelola data member dan refund
 - [x] **T5.3** Pesan error jelas di UI untuk semua penolakan validasi
-- [ ] **T5.4** Uji ujung ke ujung: daftar → pilih paket → bayar → aktif → check-in berhasil (Anggota 1) → booking berhasil (Anggota 3)
+- [x] **T5.4** Uji ujung ke ujung: daftar → pilih paket → bayar → aktif → check-in berhasil (Anggota 1) → booking berhasil (Anggota 3)
 
 ### Fase 6 — Pengujian dan Kualitas (Minggu 7)
 - [ ] **T6.1** Lengkapi unit test untuk semua aturan bisnis bagian 3
@@ -338,6 +338,7 @@ Tambahkan satu baris per sesi, terbaru di bawah.
 | 2026-12-26 | T1.1–T1.5, T1.7 (+ strategi simulasi) | selesai | Interface `Verifiable`/`Exportable` (`model/contract`), entitas `Membership`/`Payment`/`Invoice` (komposisi cascade+orphanRemoval, tanpa setter status), 3 repository, strategi simulasi `BANK_TRANSFER`/`E_WALLET`/`CARD` deterministik via property. 20 test model+repository hijau. Berikutnya T1.6/T1.8 (jalur kritis). |
 | 2026-12-26 | T1.6, T1.8, T1.9, T2.1 (+inti T2.3–T2.5 di service) | selesai | Katalog seed BASIC/STANDARD/PREMIUM, `MembershipService.isActive()` + `MembershipStatusAdapter` menggantikan stub Anggota 3 (ketat: tanpa record = tidak aktif; seed demo ACTIVE member-1/2 via `DemoMembershipSeeder`), port `MemberDirectory`+stub dan `CurrentUserProvider` dari SecurityContext, `PaymentService` (buat→proses→activate/extend+invoice, gagal tidak mengubah apa pun, idempoten). Env DB diganti nama `DB_URL/DB_USERNAME/DB_PASSWORD` agar tidak menimpa profil test H2 lewat relaxed binding. 26 test hijau termasuk regresi booking. Controller facade (T2.2/T2.6) menyusul batch berikut. |
 | 2026-12-26 | T2.2–T2.6, T3.1–T3.6, T4.1–T4.3, T5.2–T5.3 | selesai | `MembershipController` (facade `pilihMembership`, bayar, riwayat, ekspor) dan `AdminMemberController` (facade `manageDataMember` tambah/ubah/nonaktifkan, `viewAllMembers` + pencarian/filter, refund khusus ADMIN, ekspor CSV/TXT) di atas port; `MembershipView` + `MemberManagementView` Vaadin dengan `@RolesAllowed` MEMBER/ADMIN, unduhan invoice, pesan error Bahasa Indonesia. Akun demo `admin-1` (ADMIN) ditambahkan ke `SecurityConfig` demo. 13 test batch ini hijau. Berikutnya integrasi penuh T5.1/T5.4. |
+| 2026-12-26 | T5.4 selesai; T5.1 parsial | selesai sebagian | `MembershipToBookingIntegrationTest` hijau: booking ditolak sebelum aktif (adapter ketat) → pilih paket → bayar → ACTIVE + invoice → `Membership.verify()` true (kontrak check-in A1) → booking berhasil → chatbot membaca katalog asli (`StubGymInfoProvider.membershipPackages()` kini dari `MembershipCatalog`). T5.1 belum bisa penuh dicentang: stub `MemberDirectory` (class `Member`/`User` A1 belum ada) dan seed demo tetap ada sampai class asli tersedia. Berikutnya finalisasi T6/T7. |
 
 ## 12. Definition of Done Modul Anggota 2
 
