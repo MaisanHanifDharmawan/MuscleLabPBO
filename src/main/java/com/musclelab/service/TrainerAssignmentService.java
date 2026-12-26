@@ -1,5 +1,6 @@
 package com.musclelab.service;
 
+import com.musclelab.model.Schedule;
 import com.musclelab.model.TrainerAssignment;
 import com.musclelab.repository.ScheduleRepository;
 import com.musclelab.repository.TrainerAssignmentRepository;
@@ -46,8 +47,37 @@ public class TrainerAssignmentService {
                     "Schedule ID dan trainer ID wajib diisi.");
         }
 
-        if (!scheduleRepository.existsById(assignment.getScheduleId())) {
-            throw new IllegalArgumentException("Jadwal tidak ditemukan.");
+        Schedule target = scheduleRepository
+                .findById(assignment.getScheduleId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Jadwal tidak ditemukan."));
+
+        for (TrainerAssignment existing :
+                repository.findByTrainerId(assignment.getTrainerId())) {
+
+            if (assignment.getAssignmentId()
+                    .equals(existing.getAssignmentId())) {
+                continue;
+            }
+
+            Schedule other = scheduleRepository
+                    .findById(existing.getScheduleId())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Jadwal penugasan sebelumnya tidak ditemukan."));
+
+            boolean sameDate = target.getScheduleDate()
+                    .equals(other.getScheduleDate());
+
+            boolean overlap = target.getStartTime()
+                    .isBefore(other.getEndTime())
+                    && target.getEndTime()
+                    .isAfter(other.getStartTime());
+
+            if (sameDate && overlap) {
+                throw new IllegalArgumentException(
+                        "Trainer sudah memiliki penugasan "
+                        + "pada waktu yang bentrok.");
+            }
         }
 
         return repository.save(assignment);
