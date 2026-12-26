@@ -24,6 +24,12 @@ public class GymClassService {
     }
 
     public GymClass save(GymClass gymClass) {
+        if (gymClass == null || !gymClass.createClass()) {
+            throw new IllegalArgumentException(
+                    "Nama kelas wajib diisi dan kapasitas harus lebih dari 0"
+            );
+        }
+
         return repository.save(gymClass);
     }
 }
