@@ -1,14 +1,31 @@
 package com.musclelab.model.port;
 
+import com.musclelab.service.MembershipCatalog;
+import java.text.NumberFormat;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.stereotype.Component;
 
 /**
- * Stub sementara (T1.1) berisi data teks gym statis untuk knowledge base chatbot.
- * TODO(T6.1): ganti dengan data asli milik Anggota 2 dan 4 (kelas, jadwal, membership).
+ * Data teks gym untuk knowledge base chatbot. Paket membership kini dibaca
+ * dari katalog asli Anggota 2 ({@link MembershipCatalog}); fasilitas, kelas,
+ * dan jadwal masih stub statis.
+ * TODO(T6.1 Anggota 3): ganti kelas/jadwal dengan data asli Anggota 4.
  */
 @Component
 public class StubGymInfoProvider implements GymInfoProvider {
+
+    private static final NumberFormat RUPIAH = NumberFormat.getCurrencyInstance(Locale.of("id", "ID"));
+
+    private final MembershipCatalog membershipCatalog;
+
+    public StubGymInfoProvider() {
+        this(new MembershipCatalog());
+    }
+
+    public StubGymInfoProvider(MembershipCatalog membershipCatalog) {
+        this.membershipCatalog = membershipCatalog;
+    }
 
     @Override
     public List<String> facilities() {
@@ -39,9 +56,10 @@ public class StubGymInfoProvider implements GymInfoProvider {
 
     @Override
     public List<String> membershipPackages() {
-        return List.of(
-                "Membership Bulanan: Rp300.000 per bulan, akses semua fasilitas",
-                "Membership Tahunan: Rp3.000.000 per tahun, akses semua fasilitas dan 2 sesi personal trainer",
-                "Membership Pelajar: Rp200.000 per bulan dengan kartu pelajar aktif");
+        return membershipCatalog.listPlans().stream()
+                .map(plan -> "Membership " + plan.nama() + ": " + RUPIAH.format(plan.hargaPerBulan())
+                        + " per bulan selama " + plan.durasiBulan() + " bulan ("
+                        + String.join(", ", plan.benefits()) + ")")
+                .toList();
     }
 }

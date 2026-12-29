@@ -28,7 +28,9 @@ public class MainView extends VerticalLayout {
                 new RouterLink("Booking Personal Trainer", BookingView.class),
                 new RouterLink("Riwayat & Booking", BookingView.class),
                 new RouterLink("Jadwal Training (Trainer)", TrainingScheduleView.class),
-                new RouterLink("Chatbot", ChatbotView.class)));
+                new RouterLink("Chatbot", ChatbotView.class),
+                new RouterLink("Membership & Pembayaran", MembershipView.class),
+                new RouterLink("Kelola Member (Admin)", MemberManagementView.class)));
         add(new Button("Logout", event -> ViewSupport.logout()));
     }
 }

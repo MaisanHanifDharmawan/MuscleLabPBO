@@ -20,9 +20,9 @@ Prasyarat: JDK 21 LTS, Maven 3.9+, database MariaDB/MySQL lokal.
 2. Set environment variable (PowerShell):
 
    ```powershell
-   [Environment]::SetEnvironmentVariable('SPRING_DATASOURCE_URL','jdbc:mariadb://127.0.0.1:3306/musclelab','User')
-   [Environment]::SetEnvironmentVariable('SPRING_DATASOURCE_USERNAME','musclelab_app','User')
-   [Environment]::SetEnvironmentVariable('SPRING_DATASOURCE_PASSWORD','<password>','User')
+   [Environment]::SetEnvironmentVariable('DB_URL','jdbc:mariadb://127.0.0.1:3306/musclelab','User')
+   [Environment]::SetEnvironmentVariable('DB_USERNAME','musclelab_app','User')
+   [Environment]::SetEnvironmentVariable('DB_PASSWORD','<password>','User')
    ```
 
    Untuk MySQL asli gunakan URL `jdbc:mysql://127.0.0.1:3306/musclelab` dan
@@ -45,10 +45,11 @@ password acak digenerate dan ditulis ke log startup.
 |----------|-------|-------|
 | `member-1` | MEMBER | Booking, riwayat, chatbot |
 | `trainer-1`, `trainer-2` | TRAINER | Jadwal training + Confirm |
+| `admin-1` | ADMIN | Kelola data member + refund (modul Anggota 2) |
 
 ## Dokumentasi modul Anggota 3
 
-- Laporan modul + skenario demo: [`docs/Modul-Anggota-3.md`](docs/Modul-Anggota-3.md)
+- Laporan modul + skenario demo: [`docs/Modul-Anggota-3.md`](docs/Modul-Anggota-3.md), [`docs/Modul-Anggota-2.md`](docs/Modul-Anggota-2.md)
 - Class diagram aktual: [`docs/class-diagram.md`](docs/class-diagram.md)
 
 ## Status
