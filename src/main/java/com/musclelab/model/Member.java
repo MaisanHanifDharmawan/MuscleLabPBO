@@ -3,7 +3,6 @@ package com.musclelab.model;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -24,9 +23,6 @@ public class Member extends User {
 
     private LocalDate tanggalRegistrasi;
 
-    @OneToOne
-    private Membership membership; // milik Anggota 2
-
     @OneToMany(mappedBy = "member") // agregasi Member ◇ CheckInRecord
     private List<CheckInRecord> checkInRecords = new ArrayList<>();
 
@@ -34,8 +30,14 @@ public class Member extends User {
     }
 
     public Member(String namaMember, String username, String email, String nomorTelepon) {
+        this("MBR-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(),
+                namaMember, username, email, nomorTelepon);
+    }
+
+    /** Dengan ID bisnis eksplisit (data demo, mis. "member-1"). */
+    public Member(String memberId, String namaMember, String username, String email, String nomorTelepon) {
         super(username, email, nomorTelepon);
-        this.memberId = "MBR-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        this.memberId = memberId;
         this.namaMember = namaMember;
         this.tanggalRegistrasi = LocalDate.now();
     }
@@ -64,12 +66,14 @@ public class Member extends User {
         return new ArrayList<>(); // TODO Anggota 4: jadwal kelas yang diikuti member
     }
 
-    /** Membuat CheckInRecord; hanya dicatat jika membership aktif. */
-    public CheckInRecord checkInGym() {
-        CheckInRecord record = new CheckInRecord(this);
-        if (record.recordCheckIn()) {
-            checkInRecords.add(record);
-        }
+    /**
+     * Membuat CheckInRecord; hanya terverifikasi jika membership aktif.
+     * Membership milik Anggota 2 terhubung lewat memberId (bukan relasi JPA),
+     * sehingga service yang mengambilnya dan meneruskannya ke sini.
+     */
+    public CheckInRecord checkInGym(Membership membership) {
+        CheckInRecord record = new CheckInRecord(this, membership);
+        record.recordCheckIn();
         return record;
     }
 
@@ -123,14 +127,6 @@ public class Member extends User {
 
     public LocalDate getTanggalRegistrasi() {
         return tanggalRegistrasi;
-    }
-
-    public Membership getMembership() {
-        return membership;
-    }
-
-    public void setMembership(Membership membership) {
-        this.membership = membership;
     }
 
     public List<CheckInRecord> getCheckInRecords() {

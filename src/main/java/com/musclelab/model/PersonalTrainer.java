@@ -28,8 +28,15 @@ public class PersonalTrainer extends User {
     }
 
     public PersonalTrainer(String namaTrainer, String spesialisasi, String username, String email, String nomorTelepon) {
+        this("TRN-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(),
+                namaTrainer, spesialisasi, username, email, nomorTelepon);
+    }
+
+    /** Dengan ID bisnis eksplisit (data demo, mis. "trainer-1"). */
+    public PersonalTrainer(String trainerId, String namaTrainer, String spesialisasi,
+                           String username, String email, String nomorTelepon) {
         super(username, email, nomorTelepon);
-        this.trainerId = "TRN-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        this.trainerId = trainerId;
         this.namaTrainer = namaTrainer;
         this.spesialisasi = spesialisasi;
     }

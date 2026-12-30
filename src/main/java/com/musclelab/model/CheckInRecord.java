@@ -7,6 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.UUID;
@@ -23,6 +24,10 @@ public class CheckInRecord implements Verifiable {
     @JoinColumn(name = "member_ref")
     private Member member; // merealisasikan atribut memberId + agregasi
 
+    /** Dependency <<use>> ke Membership; hanya dipakai saat check-in dibuat (tidak disimpan). */
+    @Transient
+    private Membership membership;
+
     private LocalDate checkInDate;
 
     private LocalTime checkInTime;
@@ -34,16 +39,16 @@ public class CheckInRecord implements Verifiable {
     protected CheckInRecord() {
     }
 
-    public CheckInRecord(Member member) {
+    public CheckInRecord(Member member, Membership membership) {
         this.checkInId = UUID.randomUUID().toString();
         this.member = member;
+        this.membership = membership;
     }
 
-    /** Dependency <<use>> ke Membership. */
+    /** Memakai kontrak Verifiable milik Membership (Anggota 2). */
     @Override
     public boolean verify() {
-        Membership membership = member.getMembership();
-        return membership != null && membership.isActive();
+        return membership != null && membership.verify();
     }
 
     /** Dicatat hanya jika membership aktif. */
