@@ -2,7 +2,6 @@ package com.musclelab.service;
 
 import com.musclelab.model.Schedule;
 import com.musclelab.model.TrainerAssignment;
-import com.musclelab.repository.GymClassRepository;
 import com.musclelab.repository.ScheduleRepository;
 import com.musclelab.repository.TrainerAssignmentRepository;
 import java.time.LocalDate;
@@ -16,183 +15,167 @@ import org.springframework.transaction.annotation.Transactional;
 public class ScheduleService {
 
     private final ScheduleRepository repository;
-    private final GymClassRepository gymClassRepository;
     private final TrainerAssignmentRepository assignmentRepository;
 
     public ScheduleService(
             ScheduleRepository repository,
-            GymClassRepository gymClassRepository,
             TrainerAssignmentRepository assignmentRepository) {
         this.repository = repository;
-        this.gymClassRepository = gymClassRepository;
         this.assignmentRepository = assignmentRepository;
     }
 
+    // Menampilkan seluruh jadwal
     public List<Schedule> findAll() {
         return repository.findAll();
     }
 
+    // Mencari jadwal berdasarkan ID
     public Optional<Schedule> findById(String scheduleId) {
         return repository.findById(scheduleId);
     }
 
+    // Mencari jadwal berdasarkan tanggal
     public List<Schedule> findByDate(LocalDate date) {
         return repository.findByScheduleDate(date);
     }
 
+    // Mencari jadwal berdasarkan kelas
     public List<Schedule> findByClassId(String classId) {
         return repository.findByClassId(classId);
     }
 
+    // Menambahkan jadwal
     @Transactional
     public Schedule save(Schedule schedule) {
-        if (schedule == null) {
-            throw new IllegalArgumentException(
-                    "Schedule tidak boleh null");
-        }
-
         validateScheduleData(
                 schedule.getClassId(),
                 schedule.getScheduleDate(),
                 schedule.getStartTime(),
-                schedule.getEndTime());
+                schedule.getEndTime()
+        );
 
-        if (!schedule.createSchedule()) {
-            throw new IllegalArgumentException(
-                    "Data schedule tidak valid");
-        }
+        validateScheduleConflict(
+                schedule.getClassId(),
+                schedule.getScheduleDate(),
+                schedule.getStartTime(),
+                schedule.getEndTime(),
+                null
+        );
 
-        validateClassConflict(
-                schedule, schedule.getScheduleId());
-
-        validateTrainerConflict(
-                schedule, schedule.getScheduleId());
-
+        schedule.createSchedule();
         return repository.save(schedule);
     }
 
+    // Mengubah jadwal
     @Transactional
     public Schedule update(
             String scheduleId,
             String classId,
-            LocalDate scheduleDate,
+            LocalDate date,
             LocalTime startTime,
             LocalTime endTime) {
 
         if (scheduleId == null || scheduleId.isBlank()) {
             throw new IllegalArgumentException(
-                    "ID schedule tidak boleh kosong");
+                    "ID jadwal tidak boleh kosong.");
         }
 
-        Schedule existing = repository.findById(scheduleId)
+        Schedule schedule = repository.findById(scheduleId)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "Schedule tidak ditemukan"));
+                        "Jadwal tidak ditemukan."));
 
-        validateScheduleData(
-                classId, scheduleDate, startTime, endTime);
+        validateScheduleData(classId, date, startTime, endTime);
 
-        // Data sementara, belum mengubah entity dari database.
-        Schedule proposed = new Schedule(
-                classId, scheduleDate, startTime, endTime);
+        validateScheduleConflict(
+                classId,
+                date,
+                startTime,
+                endTime,
+                scheduleId
+        );
 
-        validateClassConflict(proposed, scheduleId);
-        validateTrainerConflict(proposed, scheduleId);
+        schedule.updateSchedule(
+                classId,
+                date,
+                startTime,
+                endTime
+        );
 
-        // Ubah entity asli hanya setelah semua validasi lolos.
-        if (!existing.updateSchedule(
-                classId, scheduleDate, startTime, endTime)) {
-            throw new IllegalArgumentException(
-                    "Data schedule tidak valid");
-        }
-
-        return repository.save(existing);
+        return repository.save(schedule);
     }
 
-    private void validateScheduleData(
-            String classId,
-            LocalDate scheduleDate,
-            LocalTime startTime,
-            LocalTime endTime) {
-
-        if (classId == null
-                || classId.isBlank()
-                || !gymClassRepository.existsById(classId)) {
-            throw new IllegalArgumentException(
-                    "Class tidak ditemukan");
-        }
-
-        if (scheduleDate == null) {
-            throw new IllegalArgumentException(
-                    "Tanggal schedule tidak boleh kosong");
-        }
-
-        if (startTime == null
-                || endTime == null
-                || !startTime.isBefore(endTime)) {
-            throw new IllegalArgumentException(
-                    "Jam mulai harus sebelum jam selesai");
-        }
-    }
-
-    private void validateClassConflict(
-            Schedule proposed, String scheduleId) {
-
-        List<Schedule> existingSchedules =
-                repository.findByClassId(proposed.getClassId());
-
-        for (Schedule existing : existingSchedules) {
-            if (scheduleId != null
-                    && scheduleId.equals(existing.getScheduleId())) {
-                continue;
-            }
-
-            if (isOverlapping(proposed, existing)) {
-                throw new IllegalArgumentException(
-                        "Jadwal kelas bentrok dengan jadwal lain");
-            }
-        }
-    }
-
-    private void validateTrainerConflict(
-            Schedule proposed, String scheduleId) {
-
+    // Menghapus jadwal beserta penugasan trainernya
+    @Transactional
+    public void delete(String scheduleId) {
         if (scheduleId == null || scheduleId.isBlank()) {
-            return;
+            throw new IllegalArgumentException(
+                    "ID jadwal tidak boleh kosong.");
         }
 
-        List<TrainerAssignment> assignedTrainers =
+        Schedule schedule = repository.findById(scheduleId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Jadwal tidak ditemukan."));
+
+        List<TrainerAssignment> assignments =
                 assignmentRepository.findByScheduleId(scheduleId);
 
-        for (TrainerAssignment assigned : assignedTrainers) {
-            List<TrainerAssignment> trainerAssignments =
-                    assignmentRepository.findByTrainerId(
-                            assigned.getTrainerId());
+        assignmentRepository.deleteAll(assignments);
+        repository.delete(schedule);
+    }
 
-            for (TrainerAssignment other : trainerAssignments) {
-                if (scheduleId.equals(other.getScheduleId())) {
-                    continue;
-                }
+    // Validasi data jadwal
+    private void validateScheduleData(
+            String classId,
+            LocalDate date,
+            LocalTime startTime,
+            LocalTime endTime) {
 
-                Optional<Schedule> otherSchedule =
-                        repository.findById(other.getScheduleId());
+        if (classId == null || classId.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Kelas wajib dipilih.");
+        }
 
-                if (otherSchedule.isPresent()
-                        && isOverlapping(
-                                proposed, otherSchedule.get())) {
-                    throw new IllegalArgumentException(
-                            "Jadwal trainer bentrok dengan jadwal lain");
-                }
-            }
+        if (date == null) {
+            throw new IllegalArgumentException(
+                    "Tanggal jadwal wajib diisi.");
+        }
+
+        if (startTime == null || endTime == null) {
+            throw new IllegalArgumentException(
+                    "Jam mulai dan jam selesai wajib diisi.");
+        }
+
+        if (!startTime.isBefore(endTime)) {
+            throw new IllegalArgumentException(
+                    "Jam selesai harus lebih besar dari jam mulai.");
         }
     }
 
-    private boolean isOverlapping(
-            Schedule first, Schedule second) {
-        return first.getScheduleDate()
-                        .equals(second.getScheduleDate())
-                && first.getStartTime()
-                        .isBefore(second.getEndTime())
-                && first.getEndTime()
-                        .isAfter(second.getStartTime());
+    // Memeriksa bentrok jadwal pada kelas dan tanggal yang sama
+    private void validateScheduleConflict(
+            String classId,
+            LocalDate date,
+            LocalTime startTime,
+            LocalTime endTime,
+            String excludedScheduleId) {
+
+        List<Schedule> schedules =
+                repository.findByClassId(classId);
+
+        boolean conflict = schedules.stream()
+                .filter(schedule ->
+                        schedule.getScheduleDate().equals(date))
+                .filter(schedule ->
+                        excludedScheduleId == null
+                        || !schedule.getScheduleId()
+                                .equals(excludedScheduleId))
+                .anyMatch(schedule ->
+                        startTime.isBefore(schedule.getEndTime())
+                        && endTime.isAfter(schedule.getStartTime()));
+
+        if (conflict) {
+            throw new IllegalArgumentException(
+                    "Jadwal kelas bentrok dengan jadwal lain.");
+        }
     }
 }
