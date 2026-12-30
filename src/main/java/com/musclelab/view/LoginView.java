@@ -7,6 +7,8 @@ import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import com.vaadin.flow.router.RouterLink;
+
 
 /**
  * Halaman login Vaadin (form diproses Spring Security ke {@code /login}).
@@ -26,6 +28,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         setAlignItems(Alignment.CENTER);
         setJustifyContentMode(JustifyContentMode.CENTER);
         add(loginForm);
+        add(new RouterLink("Belum punya akun? Daftar", RegisterView.class));
     }
 
     @Override
